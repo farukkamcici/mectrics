@@ -14,6 +14,7 @@ public struct MectricsCommand: AsyncParsableCommand {
             AlertsCommand.self,
             CheckCLICommand.self,
             SnapshotCLICommand.self,
+            DiskMapCLICommand.self,
             DoctorCLICommand.self,
             VersionCLICommand.self
         ]
@@ -64,6 +65,24 @@ public struct SnapshotCLICommand: AsyncParsableCommand {
     public mutating func run() async throws {
         try await executeCLI {
             try await CLIApplication.live.snapshot(json: json)
+        }
+    }
+}
+
+public struct DiskMapCLICommand: AsyncParsableCommand {
+    public static let configuration = CommandConfiguration(
+        commandName: "disk-map",
+        abstract: "Scan the boot APFS container and list its largest folders."
+    )
+
+    @Flag(help: "Write a versioned JSON report to standard output.")
+    public var json = false
+
+    public init() {}
+
+    public mutating func run() async throws {
+        try await executeCLI {
+            try await CLIApplication.live.diskMap(json: json)
         }
     }
 }

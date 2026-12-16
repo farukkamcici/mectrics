@@ -7,6 +7,12 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- **Disk map** shows how the startup disk is used, including System Data, swap and
+  space Mectrics cannot read. Compare categories with seven days ago, reveal large
+  folders in Finder or run a fresh scan with `mectrics disk-map --json`.
+
 ## [1.9.1] — 2026-09-30
 
 ### Fixed

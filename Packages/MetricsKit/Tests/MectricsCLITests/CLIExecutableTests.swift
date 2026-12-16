@@ -3,6 +3,12 @@ import MetricsKit
 import XCTest
 
 final class CLIExecutableTests: XCTestCase {
+    func testDiskMapRejectsUnknownOptions() throws {
+        let result = try runCLI(["disk-map", "--delete"])
+        XCTAssertEqual(result.status, 64)
+        XCTAssertTrue(result.stdout.isEmpty)
+    }
+
     func testRealExecutableUsesUsageExitCode() throws {
         let result = try runCLI(["bogus-command"])
 

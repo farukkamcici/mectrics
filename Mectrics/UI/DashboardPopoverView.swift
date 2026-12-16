@@ -355,8 +355,18 @@ private struct DashboardModuleCard: View {
                     MetricStatusBadge(state: state)
                 }
             }
+            .padding(.bottom, id == .disk ? ExperienceSpacing.xLarge : 0)
         }
         .buttonStyle(DashboardCardButtonStyle())
+        .overlay(alignment: .bottomLeading) {
+            if id == .disk {
+                Button(DiskMapView.title) { model.onOpenDiskMap?() }
+                    .buttonStyle(.link)
+                    .font(.callout)
+                    .padding(.leading, DashboardPopoverView.padding)
+                    .padding(.bottom, ExperienceSpacing.small)
+            }
+        }
         .dashboardRemovable(
             String(
                 localized: "dashboard.card.remove",

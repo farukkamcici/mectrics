@@ -211,3 +211,68 @@ final class CLIApplicationTests: XCTestCase {
         })
     }
 }
+
+extension CLIApplicationTests {
+    func testDiskMapJSONAndHumanOutput() throws {
+        let capture = OutputCapture()
+        let app = CLIApplication(output: capture.output)
+        let fixture = try diskMapFixture()
+        XCTAssertEqual(try app.diskMap(json: true) { fixture }, 0)
+        XCTAssertTrue(capture.stderr.isEmpty)
+        XCTAssertEqual(capture.stdout.split(separator: "\n").count, 1)
+        let object = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(capture.stdout.utf8)) as? [String: Any])
+        XCTAssertEqual(object["version"] as? Int, 1)
+        XCTAssertEqual(object["scannedAt"] as? String, "1970-01-01T00:00:00Z")
+        let disk = try XCTUnwrap(object["container"] as? [String: Any])
+        XCTAssertEqual(disk["id"] as? String, "disk3")
+        XCTAssertEqual(disk["capacityBytes"] as? Int64, 10_000_000_000)
+        XCTAssertEqual(disk["freeBytes"] as? Int, 100)
+        let volume = try XCTUnwrap((disk["volumes"] as? [[String: Any]])?.first)
+        XCTAssertEqual(volume["role"] as? String, "Data")
+        XCTAssertEqual(volume["usedBytes"] as? Int, 800)
+        let categories = try XCTUnwrap(object["categories"] as? [[String: Any]])
+        XCTAssertEqual(categories.map { $0["id"] as? String }, ["apps", "macOS", "swap", "unaccounted", "free"])
+        XCTAssertEqual(categories.map { $0["bytes"] as? Int64 }, [400, 9_999_999_100, 0, 400, 100])
+        let apps = try XCTUnwrap(categories.first)
+        XCTAssertEqual(apps["id"] as? String, "apps")
+        XCTAssertEqual(apps["name"] as? String, "Apps")
+        XCTAssertEqual(apps["bytes"] as? Int, 400)
+        let folder = try XCTUnwrap((apps["topFolders"] as? [[String: Any]])?.first)
+        XCTAssertEqual(folder["path"] as? String, "/Applications/Example.app")
+        XCTAssertEqual(folder["bytes"] as? Int, 400)
+        XCTAssertEqual(object["unaccountedBytes"] as? Int, 400)
+        XCTAssertEqual(object["purgeableBytes"] as? Int, 20)
+        XCTAssertEqual(object["snapshotCount"] as? Int, 2)
+        XCTAssertTrue(object["snapshotBytes"] is NSNull)
+        let gaps = try XCTUnwrap(object["unreadable"] as? [String: Any])
+        XCTAssertEqual(gaps["count"] as? Int, 1)
+        XCTAssertEqual(gaps["paths"] as? [String], ["/private/locked"])
+        XCTAssertEqual(object["swap"] as? [String: Int], ["usedBytes": 5, "totalBytes": 10])
+
+        let table = OutputCapture()
+        XCTAssertEqual(try CLIApplication(output: table.output).diskMap(json: false) { fixture }, 0)
+        XCTAssertTrue(table.stdout.contains("10.00 GB"))
+        XCTAssertTrue(table.stdout.contains("/Applications/Example.app"))
+        XCTAssertTrue(table.stdout.contains("Unaccounted"))
+        XCTAssertTrue(table.stdout.contains("Unaccounted (includes 2 local snapshots)"))
+        XCTAssertTrue(table.stdout.contains("About 0.00 GB of used space is purgeable."))
+        XCTAssertFalse(table.stdout.contains("Snapshots & purgeable"))
+    }
+
+    func testDiskMapSnapshotLabelUsesSingularAndOmitsZeroOrUnknownCounts() throws {
+        XCTAssertTrue(try humanDiskMap(diskMapFixture(snapshotCount: 1)).contains("Unaccounted (includes 1 local snapshot)"))
+        for count in [0, nil] {
+            let text = try humanDiskMap(diskMapFixture(snapshotCount: count))
+            XCTAssertTrue(text.contains("Unaccounted"))
+            XCTAssertFalse(text.contains("local snapshot"))
+        }
+    }
+
+    func testDiskMapFailureIsSoftwareErrorWithoutPartialOutput() throws {
+        let capture = OutputCapture()
+        let app = CLIApplication(output: capture.output)
+        XCTAssertEqual(try app.diskMap(json: true) { throw DiskMapError.unavailable }, 70)
+        XCTAssertTrue(capture.stdout.isEmpty)
+        XCTAssertFalse(capture.stderr.isEmpty)
+    }
+}

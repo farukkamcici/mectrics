@@ -5,6 +5,13 @@ import MetricsKit
 import XCTest
 
 final class CLIContractTests: XCTestCase {
+    func testDiskMapArguments() throws {
+        XCTAssertTrue(try MectricsCommand.parseAsRoot(["disk-map"]) is DiskMapCLICommand)
+        XCTAssertFalse(try DiskMapCLICommand.parse([]).json)
+        XCTAssertTrue(try DiskMapCLICommand.parse(["--json"]).json)
+        XCTAssertThrowsError(try DiskMapCLICommand.parse(["/Volumes"]))
+    }
+
     func testHealthExitCodesRemainStable() {
         XCTAssertEqual(healthExitCode(.healthy), 0)
         XCTAssertEqual(healthExitCode(.attention), 1)

@@ -185,6 +185,11 @@ pinned to an exact version in `Package.swift`, so nothing rests on the file.
   badge over the card's own button: an overlay swallows the clicks aimed at it, which is
   what made the first attempt almost unclickable. And there is no edit *mode* — a mode to
   enter before a one-click errand is worse than the errand.
+- **Disk map v1 is read-only.** Reveal folders in Finder only. Count each byte once
+  within the boot APFS container, keep mounted images out of the walk, and show
+  Unaccounted space and unreadable paths honestly. Keep daily summaries for up to
+  90 days in `Application Support/Mectrics/DiskMap/`. The version 1 JSON keys of
+  `mectrics disk-map --json` are a stable automation contract.
 - The bundled CLI is a headless **automation interface**, not a second live dashboard. It
   reuses the app's saved rules, offers event streaming and one-shot checks, and keeps
   standard output pipe-safe. `check` and alert streaming sample only the metrics they need;

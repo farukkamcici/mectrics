@@ -105,6 +105,7 @@ Disk.
 
 ## Beyond the numbers
 
+- **Disk map.** See System Data, large folders, swap and seven-day changes from Disk or run `mectrics disk-map`.
 - **Grouped readings.** Put any module behind one Dashboard icon instead of giving it an
   item of its own. A click opens them as cards, plus your macOS version and uptime, and a
   click on a card opens its full detail. The icon is the health indicator too: it badges

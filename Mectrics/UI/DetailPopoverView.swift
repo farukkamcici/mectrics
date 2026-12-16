@@ -174,6 +174,11 @@ struct DetailPopoverView: View {
 
     private var contextualActionButtons: some View {
         VStack(alignment: .leading, spacing: ExperienceSpacing.xSmall) {
+            if moduleID == .disk {
+                PopoverPrimaryButton(title: DiskMapView.title, symbolName: "internaldrive") {
+                    model.onOpenDiskMap?()
+                }
+            }
             ForEach(contextualActions, id: \.self) { action in
                 PopoverPrimaryButton(
                     title: action.title,
