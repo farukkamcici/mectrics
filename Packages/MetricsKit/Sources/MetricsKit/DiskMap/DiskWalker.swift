@@ -69,6 +69,11 @@ struct DiskClassifier {
     }
 
     func rule(for path: String, parent: Rule) -> Rule? {
+        let assets = "/System/Library/AssetsV2/"
+        if path.hasPrefix(assets), path.hasSuffix("SimulatorRuntime"),
+           !path.dropFirst(assets.count).contains("/") {
+            return Rule(.developer, groupChildren: true)
+        }
         if let rule = rules[path] { return rule }
         guard parent.groupChildren else { return nil }
         let prefix = home + "/."

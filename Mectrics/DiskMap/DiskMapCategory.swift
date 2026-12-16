@@ -14,11 +14,16 @@ extension DiskCategory {
         case .systemData: String(localized: "diskMap.systemData", defaultValue: "System Data")
         case .macOS: String(localized: "diskMap.macOS", defaultValue: "macOS")
         case .swap: String(localized: "mem.swap", defaultValue: "Swap")
-        case .snapshots: String(localized: "diskMap.snapshots", defaultValue: "Snapshots & purgeable")
         case .unaccounted: String(localized: "diskMap.unaccounted", defaultValue: "Unaccounted")
         case .free: String(localized: "disk.free", defaultValue: "Free")
         @unknown default: "—"
         }
+    }
+
+    func title(snapshotCount: Int?) -> String {
+        guard self == .unaccounted, let count = snapshotCount, count > 0 else { return title }
+        return String(localized: "diskMap.unaccountedWithSnapshots",
+                      defaultValue: "Unaccounted (includes \(count) local snapshots)")
     }
 
     var color: Color {
@@ -33,8 +38,7 @@ extension DiskCategory {
         case .systemData: .mint
         case .macOS: .gray
         case .swap: .brown
-        case .snapshots: .yellow
-        case .unaccounted: .secondary
+        case .unaccounted: Color(red: 0.55, green: 0.58, blue: 0.21)
         case .free: .primary.opacity(0.12)
         @unknown default: .secondary
         }

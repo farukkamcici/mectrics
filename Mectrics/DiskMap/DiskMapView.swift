@@ -20,7 +20,13 @@ struct DiskMapView: View {
                 Text(String(localized: "diskMap.saveError", defaultValue: "Couldn’t save scan history."))
             }
             if let report = store.report {
-                capacityBar(report)
+                VStack(alignment: .leading, spacing: ExperienceSpacing.xSmall) {
+                    capacityBar(report)
+                    Text(String(localized: "diskMap.purgeableNote",
+                                defaultValue: "About \(size(report.purgeableBytes)) of used space is purgeable."))
+                        .font(ExperienceTypography.supporting)
+                        .foregroundStyle(.secondary)
+                }
                 if report.excessAllocatedBytes > 0 {
                     Label {
                         Text(String(localized: "diskMap.excess",
@@ -32,7 +38,7 @@ struct DiskMapView: View {
                 ScrollView {
                     LazyVStack(spacing: 0) {
                         ForEach(sorted(report)) { row in
-                            category(row, capacity: report.container.capacityBytes)
+                            category(row, report: report)
                             Divider()
                         }
                     }
@@ -127,7 +133,7 @@ struct DiskMapView: View {
                     Rectangle()
                         .fill(row.id.color)
                         .frame(width: geometry.size.width * CGFloat(row.bytes) / CGFloat(report.container.capacityBytes))
-                        .help("\(row.id.title) · \(size(row.bytes))")
+                        .help("\(row.id.title(snapshotCount: report.snapshotCount)) · \(size(row.bytes))")
                 }
             }
             .clipShape(RoundedRectangle(cornerRadius: ExperienceRadius.compact))
@@ -178,9 +184,10 @@ struct DiskMapView: View {
         }
     }
 
-    private func category(_ row: DiskCategoryTotal, capacity: Int64) -> some View {
+    private func category(_ row: DiskCategoryTotal, report: DiskMapReport) -> some View {
         let open = expanded.contains(row.id)
-        let gaps = row.id == .unaccounted ? store.report?.unreadable : nil
+        let capacity = report.container.capacityBytes
+        let gaps = row.id == .unaccounted && report.unreadable.count > 0 ? report.unreadable : nil
         let canExpand = !row.topFolders.isEmpty || gaps?.paths.isEmpty == false
         return VStack(alignment: .leading, spacing: 0) {
             Button {
@@ -191,7 +198,7 @@ struct DiskMapView: View {
                         .font(.caption).foregroundStyle(.secondary)
                         .frame(width: 10).opacity(canExpand ? 1 : 0)
                     Circle().fill(row.id.color).frame(width: 10, height: 10)
-                    Text(row.id.title).fontWeight(.medium)
+                    Text(row.id.title(snapshotCount: report.snapshotCount)).fontWeight(.medium)
                     Spacer(minLength: 0)
                     Text(size(row.bytes)).frame(width: 134, alignment: .trailing)
                     Text((Double(row.bytes) / Double(capacity)).formatted(.percent.precision(.fractionLength(1))))
@@ -241,10 +248,8 @@ struct DiskMapView: View {
 
     private func access(_ gaps: DiskAccessGaps) -> some View {
         HStack {
-            if gaps.count > 0 {
-                Label(String(localized: "diskMap.denied", defaultValue: "Not readable: \(gaps.count)"),
-                      systemImage: "lock")
-            }
+            Label(String(localized: "diskMap.denied", defaultValue: "Not readable: \(gaps.count)"),
+                  systemImage: "lock")
             Text(String(localized: "diskMap.reason", defaultValue: "May require Full Disk Access or admin rights."))
             Spacer()
             Button(String(localized: "diskMap.access", defaultValue: "Full Disk Access")) {

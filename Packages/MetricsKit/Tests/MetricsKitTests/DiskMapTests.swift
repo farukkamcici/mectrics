@@ -36,10 +36,12 @@ final class DiskMapTests: XCTestCase {
         let inventory = DiskInventory(scannedAt: Date(), totals: [DiskCategoryTotal(.apps, bytes: 500)],
                                       unreadable: DiskAccessGaps())
         let report = DiskMapReport(inventory: inventory, live: live)
-        XCTAssertEqual(report.categories.map(\.bytes), [500, 150, 50, 30, 70, 200])
+        XCTAssertEqual(report.categories.map(\.id), [.apps, .macOS, .swap, .unaccounted, .free])
+        XCTAssertEqual(report.categories.map(\.bytes), [500, 150, 50, 100, 200])
         XCTAssertEqual(report.categories.reduce(0) { $0 + $1.bytes }, live.container.capacityBytes)
-        XCTAssertEqual(report.unaccountedBytes, 70)
-        XCTAssertEqual(report.snapshotBytes, 0)
+        XCTAssertEqual(report.unaccountedBytes, 100)
+        XCTAssertEqual(report.purgeableBytes, 30)
+        XCTAssertNil(report.snapshotBytes)
     }
 
     func testSharedBlocksCannotPushBarPastCapacity() throws {
@@ -49,7 +51,8 @@ final class DiskMapTests: XCTestCase {
         let report = try DiskMapReport(inventory: inventory, live: reading())
         XCTAssertEqual(report.excessAllocatedBytes, 401)
         XCTAssertEqual(report.unaccountedBytes, 0)
-        XCTAssertEqual(report.purgeableBytes, 0)
+        XCTAssertEqual(report.purgeableBytes, 30)
+        XCTAssertEqual(report.categories.map(\.bytes), [419, 181, 150, 50, 0, 200])
         XCTAssertEqual(report.categories.reduce(0) { $0 + $1.bytes }, 1000)
         XCTAssertTrue(report.categories.allSatisfy { $0.bytes >= 0 })
     }
@@ -98,6 +101,22 @@ final class DiskMapTests: XCTestCase {
         }
         XCTAssertEqual(scan.unreadable.paths, ["/private/denied"])
         XCTAssertEqual(scan.unreadable.count, 1)
+    }
+
+    func testOnlyDirectSimulatorRuntimeAssetsAreDeveloperFolders() throws {
+        let classifier = DiskClassifier(home: "/Users/me", codeRoots: [])
+        let parent = DiskClassifier.Rule(.systemData)
+        let assets = "/System/Library/AssetsV2/"
+        for platform in ["iOS", "watchOS", "tvOS", "xrOS", "visionOS"] {
+            let path = assets + "com_apple_MobileAsset_\(platform)SimulatorRuntime"
+            let rule = try XCTUnwrap(classifier.rule(for: path, parent: parent))
+            XCTAssertEqual(rule.category, .developer)
+            XCTAssertTrue(rule.groupChildren)
+        }
+        for child in ["com_apple_MobileAsset_Font", "Other/iOSSimulatorRuntime", "iOSSimulatorRuntime.backup"] {
+            let rule = classifier.rule(for: assets + child, parent: parent) ?? parent
+            XCTAssertEqual(rule.category, .systemData)
+        }
     }
 
     func testHomeDotFoldersAreAppDataOrDeveloperNotMedia() {

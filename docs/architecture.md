@@ -335,16 +335,22 @@ form the macOS segment.
 
 A utility task walks Data once by directory descriptor, skipping mounts and symlink
 targets and counting allocated blocks once per inode. The largest ten folders per
-category and a sample of unreadable paths stay local. Only the remaining Data space can
-be assigned to purgeable storage, including local snapshots. Unaccounted holds the rest.
+category and a sample of unreadable paths stay local. Simulator runtime assets directly
+under `/System/Library/AssetsV2` count toward Developer. Unaccounted holds the Data
+usage left after the walk, including local snapshots. The purgeable estimate can overlap
+files already counted, so it appears as a note and contributes no additional bytes.
 If shared blocks inflate allocations, the map reports the excess and scales the category
 totals. Folder sizes still show their original allocations.
 
 The app refreshes volume numbers on open and scans folders on the first opening each
 day or on request. Daily JSON summaries in `Application Support/Mectrics/DiskMap/`
-retain up to 90 days. A missing comparison day or different code roots leave a dash.
+retain up to 90 days using local Gregorian dates. The seven-day change compares against
+the newest scan from 7 to 14 days ago with the same code roots. Without a matching
+scan, the change column shows a dash.
 `mectrics disk-map [--json]` always scans afresh and leaves history untouched. Version 1
-uses integer bytes and an ISO-8601 scan timestamp.
+uses integer bytes and an ISO-8601 scan timestamp. `purgeableBytes` carries the separate
+estimate. `tmutil` lists snapshots without sizes, so `snapshotBytes` is `null` even when
+`snapshotCount` is known.
 
 ## Health
 

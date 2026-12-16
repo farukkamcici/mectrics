@@ -114,6 +114,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Keep cold starts silent after onboarding. Window controllers promote the
         // app to a regular Dock application only in response to an explicit action.
         NSApp.setActivationPolicy(.accessory)
+        #if DEBUG
         let arguments = UserDefaults.standard.volatileDomain(forName: UserDefaults.argumentDomain)
         switch arguments["MectricsForceAppearance"] as? String {
         case "light": NSApp.appearance = NSAppearance(named: .aqua)
@@ -123,6 +124,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if (arguments["MectricsOpenDiskMap"] as? NSString)?.boolValue == true {
             receive(ApplicationRoute.diskMap.url)
         }
+        #endif
         installMainMenu()
         // Must be set before any notification is delivered, or macOS suppresses the
         // banner whenever Mectrics is the active app.

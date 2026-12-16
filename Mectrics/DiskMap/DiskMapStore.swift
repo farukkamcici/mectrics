@@ -18,7 +18,11 @@ struct DiskMapHistory {
     }
 
     let directory: URL
-    var calendar = Calendar.current
+    private let calendar: Calendar = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .current
+        return calendar
+    }()
 
     private func files() -> [URL] {
         let urls = try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
@@ -49,8 +53,14 @@ struct DiskMapHistory {
                   day.roots == roots else { return nil }
             return day
         }
-        let target = calendar.date(byAdding: .day, value: -7, to: now)!
-        return (files().first.flatMap(read), read(directory.appendingPathComponent(name(target))))
+        let oldest = calendar.date(byAdding: .day, value: -14, to: now)!
+        let newest = calendar.date(byAdding: .day, value: -7, to: now)!
+        let scans = files()
+        // Daily files sort newest first. Check the actual scan time on both boundary days.
+        let baseline = scans.lazy.compactMap(read).first {
+            (oldest...newest).contains($0.inventory.scannedAt)
+        }
+        return (scans.first.flatMap(read), baseline)
     }
 }
 

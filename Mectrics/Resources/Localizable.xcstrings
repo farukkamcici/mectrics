@@ -471,49 +471,204 @@
         }
       }
     },
-    "diskMap.snapshots": {
+    "diskMap.purgeableNote": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Snapshots & purgeable"
+            "value": "About %@ of used space is purgeable."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anlık görüntüler ve temizlenebilir alan"
+            "value": "Kullanılan alanın yaklaşık %@ kadarı temizlenebilir."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Снимки и очищаемое место"
+            "value": "Можно очистить около %@ занятого места."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Instantáneas y espacio eliminable"
+            "value": "Se pueden liberar unos %@ del espacio utilizado."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Instantanés et espace purgeable"
+            "value": "Environ %@ de l’espace utilisé peuvent être libérés."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Instantâneos e espaço eliminável"
+            "value": "É possível liberar cerca de %@ do espaço usado."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "快照和可清除空间"
+            "value": "已用空间中约有 %@ 可清除。"
+          }
+        }
+      }
+    },
+    "diskMap.unaccountedWithSnapshots": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Unaccounted (includes %lld local snapshot)"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Unaccounted (includes %lld local snapshots)"
+                }
+              }
+            }
+          }
+        },
+        "tr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Açıklanamayan (%lld yerel anlık görüntü dahil)"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Açıklanamayan (%lld yerel anlık görüntü dahil)"
+                }
+              }
+            }
+          }
+        },
+        "ru": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Не учтено (включая %lld локальный снимок)"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Не учтено (включая %lld локальных снимка)"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Не учтено (включая %lld локальных снимков)"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Не учтено (включая %lld локального снимка)"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Sin identificar (incluye %lld instantánea local)"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Sin identificar (incluye %lld instantáneas locales)"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Sin identificar (incluye %lld instantáneas locales)"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Non attribué (dont %lld instantané local)"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Non attribué (dont %lld instantanés locaux)"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Non attribué (dont %lld instantanés locaux)"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Não identificado (inclui %lld instantâneo local)"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Não identificado (inclui %lld instantâneos locais)"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Não identificado (inclui %lld instantâneos locais)"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "未归类（包括 %lld 个本地快照）"
+                }
+              }
+            }
           }
         }
       }

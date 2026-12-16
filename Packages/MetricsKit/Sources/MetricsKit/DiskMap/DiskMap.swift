@@ -2,7 +2,7 @@ import Foundation
 
 public enum DiskCategory: String, Codable, CaseIterable, Sendable {
     case apps, developer, code, caches, containers, mail, media, systemData
-    case macOS, swap, snapshots, unaccounted, free
+    case macOS, swap, unaccounted, free
 
     var name: String {
         switch self {
@@ -16,7 +16,6 @@ public enum DiskCategory: String, Codable, CaseIterable, Sendable {
         case .systemData: "System Data"
         case .macOS: "macOS"
         case .swap: "Swap"
-        case .snapshots: "Snapshots & purgeable"
         case .unaccounted: "Unaccounted"
         case .free: "Free"
         }
@@ -67,7 +66,7 @@ public struct DiskMapReport: Codable, Sendable {
     public let categories: [DiskCategoryTotal]
     public let unaccountedBytes: Int64
     public let purgeableBytes: Int64
-    public let snapshotBytes: Int64
+    public let snapshotBytes: Int64?
     public let snapshotCount: Int?
     public let unreadable: DiskAccessGaps
     public let swap: DiskSwap
@@ -81,15 +80,14 @@ public struct DiskMapReport: Codable, Sendable {
         container = disk
         swap = live.swap
         snapshotCount = live.snapshotCount
-        // tmutil reports snapshot names only. Any reclaimable blocks are
-        // already in the important-usage estimate, never add them twice.
-        snapshotBytes = 0
+        // tmutil reports snapshot names without their sizes.
+        snapshotBytes = nil
         let data = disk.dataBytes
         let allocated = inventory.totals.reduce(Int64(0)) { $0 + $1.bytes }
         excessAllocatedBytes = max(0, allocated - data)
-        let remaining = max(0, data - allocated)
-        purgeableBytes = min(remaining, live.purgeableBytes)
-        unaccountedBytes = remaining - purgeableBytes
+        // Purgeable storage can overlap files already counted by the walk.
+        purgeableBytes = min(data, live.purgeableBytes)
+        unaccountedBytes = max(0, data - allocated)
 
         // APFS clones can share physical blocks. Apportion the available
         // budget by cumulative allocation to avoid losing rounding bytes.
@@ -108,10 +106,25 @@ public struct DiskMapReport: Codable, Sendable {
         let system = disk.capacityBytes - disk.freeBytes - disk.vmBytes - data
         rows.append(DiskCategoryTotal(.macOS, bytes: system))
         rows.append(DiskCategoryTotal(.swap, bytes: disk.vmBytes))
-        rows.append(DiskCategoryTotal(.snapshots, bytes: purgeableBytes))
         rows.append(DiskCategoryTotal(.unaccounted, bytes: unaccountedBytes))
         rows.append(DiskCategoryTotal(.free, bytes: disk.freeBytes))
         categories = rows
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var values = encoder.container(keyedBy: CodingKeys.self)
+        try values.encode(version, forKey: .version)
+        try values.encode(scannedAt, forKey: .scannedAt)
+        try values.encode(container, forKey: .container)
+        try values.encode(categories, forKey: .categories)
+        try values.encode(unaccountedBytes, forKey: .unaccountedBytes)
+        try values.encode(purgeableBytes, forKey: .purgeableBytes)
+        // The v1 contract requires an explicit null when the size is unknown.
+        try values.encode(snapshotBytes, forKey: .snapshotBytes)
+        try values.encodeIfPresent(snapshotCount, forKey: .snapshotCount)
+        try values.encode(unreadable, forKey: .unreadable)
+        try values.encode(swap, forKey: .swap)
+        try values.encode(excessAllocatedBytes, forKey: .excessAllocatedBytes)
     }
 }
 

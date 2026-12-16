@@ -120,19 +120,27 @@ func humanDiskMap(_ report: DiskMapReport) -> String {
     }
 
     let disk = report.container
-    var lines = ["APFS \(disk.id)  \(size(disk.capacityBytes))", "Category                       Size     Share"]
+    var unaccounted = "Unaccounted"
+    if let count = report.snapshotCount, count > 0 {
+        let unit = count == 1 ? "snapshot" : "snapshots"
+        unaccounted += " (includes \(count) local \(unit))"
+    }
+    let width = max(25, unaccounted.count + 1)
+    var lines = ["APFS \(disk.id)  \(size(disk.capacityBytes))",
+                 "Category".padding(toLength: width, withPad: " ", startingAt: 0) + "      Size     Share"]
     for row in report.categories {
-        let label = row.name.padding(toLength: 25, withPad: " ", startingAt: 0)
+        let name = row.id == .unaccounted ? unaccounted : row.name
+        let label = name.padding(toLength: width, withPad: " ", startingAt: 0)
         let share = Double(row.bytes) / Double(disk.capacityBytes) * 100
         lines.append(label + String(format: "%8.2f GB  %6.2f%%", Double(row.bytes) / 1e9, share))
         for folder in row.topFolders {
             lines.append("   \(size(folder.bytes))  \(folder.path)")
         }
     }
+    lines.append("About \(size(report.purgeableBytes)) of used space is purgeable.")
     if let used = report.swap.usedBytes, let total = report.swap.totalBytes {
         lines.append("Swap used: \(size(used)) / \(size(total))")
     }
-    if let count = report.snapshotCount { lines.append("Local snapshots: \(count)") }
     if report.unreadable.count > 0 {
         lines.append("Not readable: \(report.unreadable.count) paths. Full Disk Access or admin rights may be needed.")
     }

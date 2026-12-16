@@ -230,16 +230,20 @@ extension CLIApplicationTests {
         let volume = try XCTUnwrap((disk["volumes"] as? [[String: Any]])?.first)
         XCTAssertEqual(volume["role"] as? String, "Data")
         XCTAssertEqual(volume["usedBytes"] as? Int, 800)
-        let apps = try XCTUnwrap((object["categories"] as? [[String: Any]])?.first)
+        let categories = try XCTUnwrap(object["categories"] as? [[String: Any]])
+        XCTAssertEqual(categories.map { $0["id"] as? String }, ["apps", "macOS", "swap", "unaccounted", "free"])
+        XCTAssertEqual(categories.map { $0["bytes"] as? Int64 }, [400, 9_999_999_100, 0, 400, 100])
+        let apps = try XCTUnwrap(categories.first)
         XCTAssertEqual(apps["id"] as? String, "apps")
         XCTAssertEqual(apps["name"] as? String, "Apps")
         XCTAssertEqual(apps["bytes"] as? Int, 400)
         let folder = try XCTUnwrap((apps["topFolders"] as? [[String: Any]])?.first)
         XCTAssertEqual(folder["path"] as? String, "/Applications/Example.app")
         XCTAssertEqual(folder["bytes"] as? Int, 400)
-        XCTAssertEqual(object["unaccountedBytes"] as? Int, 380)
+        XCTAssertEqual(object["unaccountedBytes"] as? Int, 400)
         XCTAssertEqual(object["purgeableBytes"] as? Int, 20)
-        XCTAssertEqual(object["snapshotBytes"] as? Int, 0)
+        XCTAssertEqual(object["snapshotCount"] as? Int, 2)
+        XCTAssertTrue(object["snapshotBytes"] is NSNull)
         let gaps = try XCTUnwrap(object["unreadable"] as? [String: Any])
         XCTAssertEqual(gaps["count"] as? Int, 1)
         XCTAssertEqual(gaps["paths"] as? [String], ["/private/locked"])
@@ -250,6 +254,18 @@ extension CLIApplicationTests {
         XCTAssertTrue(table.stdout.contains("10.00 GB"))
         XCTAssertTrue(table.stdout.contains("/Applications/Example.app"))
         XCTAssertTrue(table.stdout.contains("Unaccounted"))
+        XCTAssertTrue(table.stdout.contains("Unaccounted (includes 2 local snapshots)"))
+        XCTAssertTrue(table.stdout.contains("About 0.00 GB of used space is purgeable."))
+        XCTAssertFalse(table.stdout.contains("Snapshots & purgeable"))
+    }
+
+    func testDiskMapSnapshotLabelUsesSingularAndOmitsZeroOrUnknownCounts() throws {
+        XCTAssertTrue(try humanDiskMap(diskMapFixture(snapshotCount: 1)).contains("Unaccounted (includes 1 local snapshot)"))
+        for count in [0, nil] {
+            let text = try humanDiskMap(diskMapFixture(snapshotCount: count))
+            XCTAssertTrue(text.contains("Unaccounted"))
+            XCTAssertFalse(text.contains("local snapshot"))
+        }
     }
 
     func testDiskMapFailureIsSoftwareErrorWithoutPartialOutput() throws {
