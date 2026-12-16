@@ -16,6 +16,7 @@ enum ApplicationRoute: Equatable, Sendable {
     case about
     case whatsNew
     case diagnostics
+    case diskMap
 
     init?(url: URL) {
         guard url.scheme?.lowercased() == Self.scheme,
@@ -48,6 +49,8 @@ enum ApplicationRoute: Equatable, Sendable {
             self = .about
         case ("whats-new", []):
             self = .whatsNew
+        case ("disk-map", []):
+            self = .diskMap
         case ("diagnostics", []):
             self = .diagnostics
         default:
@@ -71,6 +74,8 @@ enum ApplicationRoute: Equatable, Sendable {
             "\(Self.scheme)://about"
         case .whatsNew:
             "\(Self.scheme)://whats-new"
+        case .diskMap:
+            "\(Self.scheme)://disk-map"
         case .diagnostics:
             "\(Self.scheme)://diagnostics"
         }

@@ -87,6 +87,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var energyGuard: EnergyGuardController!
     private let widgetSnapshots = WidgetSnapshotPublisher()
     private let dock = DockPresence()
+    private lazy var diskMap = DiskMapWindowController(dock: dock)
     private var powerSourceRunLoopSource: CFRunLoopSource?
     private var pendingRoutes: [ApplicationRoute] = []
     private var isReadyForRoutes = false
@@ -113,6 +114,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Keep cold starts silent after onboarding. Window controllers promote the
         // app to a regular Dock application only in response to an explicit action.
         NSApp.setActivationPolicy(.accessory)
+        let arguments = UserDefaults.standard.volatileDomain(forName: UserDefaults.argumentDomain)
+        switch arguments["MectricsForceAppearance"] as? String {
+        case "light": NSApp.appearance = NSAppearance(named: .aqua)
+        case "dark": NSApp.appearance = NSAppearance(named: .darkAqua)
+        default: break
+        }
+        if (arguments["MectricsOpenDiskMap"] as? NSString)?.boolValue == true {
+            receive(ApplicationRoute.diskMap.url)
+        }
         installMainMenu()
         // Must be set before any notification is delivered, or macOS suppresses the
         // banner whenever Mectrics is the active app.
@@ -179,6 +189,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         model.onOpenDiagnostics = { [weak self] in
             self?.diagnostics.show()
+        }
+        model.onOpenDiskMap = { [weak self] in
+            self?.open(.diskMap)
         }
         model.onOpenMetricDetail = { [weak self] metricID in
             self?.metricDetail.show(metricID: metricID)
@@ -345,6 +358,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         case .whatsNew:
             markCurrentWhatsNewVersionPresented()
             whatsNewWindow.show()
+        case .diskMap:
+            diskMap.show()
         case .diagnostics:
             diagnostics.show()
         }

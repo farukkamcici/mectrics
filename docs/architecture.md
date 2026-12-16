@@ -302,7 +302,7 @@ second surface the floating panel was (see [Health](#health)).
 
 Mectrics is an `LSUIElement` agent: it launches with no Dock icon and no main window. It
 becomes a regular application only while one of its own standard windows is on screen —
-Settings, the Attention Log, Diagnostics, a metric detail, About, What's New, onboarding —
+Settings, the Attention Log, Diagnostics, Disk map, a metric detail, About, What's New, onboarding —
 and drops back to `.accessory` when the last of them closes.
 
 [`DockPresence`](../Mectrics/App/DockPresence.swift) owns that decision and every window
@@ -324,6 +324,27 @@ three things worth telling someone about, and the window shows the running build
 before that it was one hardcoded list, so every upgrade was greeted with news from an older
 release. A version with no entry presents nothing rather than something stale, and a test
 fails if the current version has no notes.
+
+## Disk map
+
+The Disk detail, Dashboard and `mectrics://disk-map` open a read-only window. MetricsKit
+matches the device mounted at `/System/Volumes/Data` to the Data volume in
+`diskutil apfs list -plist`. Free space comes directly from that container. The VM volume
+is separate from the memory provider’s swap usage. Other volumes and container overhead
+form the macOS segment.
+
+A utility task walks Data once by directory descriptor, skipping mounts and symlink
+targets and counting allocated blocks once per inode. The largest ten folders per
+category and a sample of unreadable paths stay local. Only the remaining Data space can
+be assigned to purgeable storage, including local snapshots. Unaccounted holds the rest.
+If shared blocks inflate allocations, the map reports the excess and scales the category
+totals. Folder sizes still show their original allocations.
+
+The app refreshes volume numbers on open and scans folders on the first opening each
+day or on request. Daily JSON summaries in `Application Support/Mectrics/DiskMap/`
+retain up to 90 days. A missing comparison day or different code roots leave a dash.
+`mectrics disk-map [--json]` always scans afresh and leaves history untouched. Version 1
+uses integer bytes and an ISO-8601 scan timestamp.
 
 ## Health
 

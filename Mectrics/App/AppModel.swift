@@ -155,6 +155,7 @@ final class AppModel {
     @ObservationIgnored var onCheckForUpdates: (() -> Void)?
 
     /// Opens a persistent metric detail window from shared attention surfaces.
+    @ObservationIgnored var onOpenDiskMap: (() -> Void)?
     @ObservationIgnored var onOpenMetricDetail: ((MetricID) -> Void)?
 
     @ObservationIgnored var onEnergyGuardPreferenceChanged: (() -> Void)?

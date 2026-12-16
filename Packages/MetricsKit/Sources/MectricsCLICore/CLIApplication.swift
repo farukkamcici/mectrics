@@ -86,6 +86,26 @@ final class CLIApplication {
         return report.metrics.isEmpty ? CLIExit.indeterminate : CLIExit.healthy
     }
 
+    func diskMap(
+        json: Bool,
+        scan: @Sendable () throws -> DiskMapReport = {
+            let roots = UserDefaults(suiteName: AlertConfigurationStore.activePreferencesDomain)?
+                .stringArray(forKey: DiskMap.rootsKey) ?? DiskMap.defaultRoots
+            let inventory = try DiskMap.walk(codeRoots: roots)
+            return try DiskMapReport(inventory: inventory, live: DiskVolumeReading.read())
+        }
+    ) throws -> Int32 {
+        let report: DiskMapReport
+        do {
+            report = try scan()
+        } catch {
+            output.diagnostic("Could not read the boot APFS container.")
+            return CLIExit.software
+        }
+        output.print(json ? try CLIJSON.encode(report) : humanDiskMap(report))
+        return CLIExit.healthy
+    }
+
     func listRules(json: Bool) throws -> Int32 {
         let list = AlertRuleList(configuration: try loadConfiguration())
         output.print(json ? try CLIJSON.encode(list) : humanRuleList(list))

@@ -19,6 +19,7 @@ final class ApplicationRouteTests: XCTestCase {
             .attentionLog,
             .about,
             .whatsNew,
+            .diskMap,
             .diagnostics
         ]
 
@@ -30,6 +31,8 @@ final class ApplicationRouteTests: XCTestCase {
     func testRejectsUnknownAndMalformedRoutes() {
         let rejected = [
             "https://overview",
+            "mectrics://disk-map/extra",
+            "mectrics://disk-map?path=/",
             "mectrics://unknown",
             "mectrics://metric",
             "mectrics://metric/not-a-metric",

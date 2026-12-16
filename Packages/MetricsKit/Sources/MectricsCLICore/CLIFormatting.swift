@@ -113,3 +113,31 @@ func humanAlertEvent(_ event: AlertStreamEvent) -> String {
         + "(threshold \(comparisonSymbol(event.comparison)) "
         + "\(formatMetricValue(event.thresholdValue, unit: event.unit)))"
 }
+
+func humanDiskMap(_ report: DiskMapReport) -> String {
+    func size(_ bytes: Int64) -> String {
+        String(format: "%.2f GB", Double(bytes) / 1_000_000_000)
+    }
+
+    let disk = report.container
+    var lines = ["APFS \(disk.id)  \(size(disk.capacityBytes))", "Category                       Size     Share"]
+    for row in report.categories {
+        let label = row.name.padding(toLength: 25, withPad: " ", startingAt: 0)
+        let share = Double(row.bytes) / Double(disk.capacityBytes) * 100
+        lines.append(label + String(format: "%8.2f GB  %6.2f%%", Double(row.bytes) / 1e9, share))
+        for folder in row.topFolders {
+            lines.append("   \(size(folder.bytes))  \(folder.path)")
+        }
+    }
+    if let used = report.swap.usedBytes, let total = report.swap.totalBytes {
+        lines.append("Swap used: \(size(used)) / \(size(total))")
+    }
+    if let count = report.snapshotCount { lines.append("Local snapshots: \(count)") }
+    if report.unreadable.count > 0 {
+        lines.append("Not readable: \(report.unreadable.count) paths. Full Disk Access or admin rights may be needed.")
+    }
+    if report.excessAllocatedBytes > 0 {
+        lines.append("Allocations exceed Data by \(size(report.excessAllocatedBytes)). Category totals scaled to fit.")
+    }
+    return lines.joined(separator: "\n")
+}
